@@ -1,199 +1,56 @@
-# AI Content Generator 🤖
+# Arabic question generator
 
-A scalable, multi-threaded Flask application that generates comprehensive Arabic questions from text input or PDF files using Google's Gemini AI.
+Paste an Arabic text or upload a PDF, and get questions about it with their answers. The interface, the prompts and the questions are all in Arabic. Built with Flask and Google Gemini.
 
-## ✨ Features
+**Sample output:** [a 10-question quiz](docs/Arabic%20Quiz.pdf) generated from a short Arabic story.
 
-### 🔥 Current Features
-- **📝 Text-to-Questions Generation**: Input Arabic text and generate comprehensive, non-redundant questions
-- **📄 PDF Upload & Processing**: Upload PDF files for automatic text extraction and question generation
-- **🧵 Multi-threaded Processing**: Concurrent request handling with ThreadPoolExecutor for better performance
-- **👥 Real-time User Analytics**: Track concurrent users, session analytics, and detailed usage statistics
-- **📊 Admin Dashboard**: Live monitoring of active users, request statistics, and system health
-- **🌐 Bilingual Support**: Arabic and English language support (Arabic primary)
-- **⚡ Async/Sync Processing**: Choose between synchronous and asynchronous content generation
-- **🔒 Thread-safe Operations**: Safe concurrent access to AI APIs with proper locking mechanisms
-- **📋 Comprehensive Logging**: Detailed logs for user activity, errors, and system performance
-- **🎨 Modern UI**: Clean, responsive Arabic RTL interface with drag-and-drop PDF upload
+## What it generates
 
-### 🚀 Future Features
-- **🔐 User Authentication**: Login system with role-based access control
-- **💾 Database Integration**: Store user sessions, generated content, and analytics
-- **🔄 Content Caching**: Cache frequently requested content for faster responses
-- **📈 Advanced Analytics**: Export usage reports, user behavior analysis
-- **🌍 Multi-language Expansion**: Support for more languages beyond Arabic/English
-- **🤖 Multiple AI Models**: Integration with different AI providers (OpenAI, Claude, etc.)
-- **📱 API Rate Limiting**: Prevent abuse with configurable rate limits
-- **🔔 Real-time Notifications**: WebSocket integration for live updates
-- **📤 Content Export**: Export generated questions to various formats (Word, PDF, JSON)
-- **🎯 Question Categorization**: Automatic classification of questions by type/difficulty
+- **Multiple-choice questions**, each with three options and one correct answer
+- **Comprehension questions**, each with an expected answer
 
-## 📁 Project Structure
+By default the model picks how many questions fit the text. Through the API you can set the number of each type.
 
-### 🏗️ Core Application (`app/`)
-```
-app/
-├── clients/
-│   └── ai_client.py           # Google GenAI client wrapper with error handling
-├── config/
-│   └── settings.py            # Environment-based configuration management
-├── core/
-│   ├── exceptions.py          # Custom exception hierarchy for error handling
-│   └── models.py              # Data models for requests/responses with validation
-├── services/
-│   ├── content_service.py     # Multi-threaded content generation orchestration
-│   ├── pdf_service.py         # PDF upload, validation, and text extraction
-│   └── user_tracker.py        # Concurrent user tracking and analytics
-├── prompts/
-│   └── arabic/
-│       └── questions.py       # Arabic question generation prompt templates
-└── app.py                     # Flask application factory with route definitions
-```
+## How it works
 
-### 🎨 Frontend (`app/frontend/`)
-```
-frontend/
-├── static/
-│   ├── css/
-│   │   └── main.css           # Modern RTL styling with responsive design
-│   └── js/
-│       └── main.js            # Frontend logic for text/PDF upload handling
-└── templates/
-    ├── admin_dashboard.html   # Real-time user analytics dashboard
-    └── index.html             # Main application interface with dual input modes
-```
+1. **Read the input.** Text is used as it is. For a PDF, Gemini extracts the text, so scanned Arabic pages can work too.
+2. **Build the prompt.** An Arabic prompt asks for full coverage of the text, believable wrong options and no repeated questions.
+3. **Generate.** The request includes a JSON schema, so the answer comes back as structured data that the page can show directly.
 
-### 📊 Data & Logs
-```
-docs/                          # Documentation and sample PDFs for testing
-logs/                          # Application logs and user activity tracking
-requirements.txt               # Python dependencies (Flask, GenAI, threading libs)
-run.py                         # Application entry point and server startup
-```
+## Run it
 
-## 🚀 Quick Start
+You need Python 3.9 or later and a [Gemini API key](https://aistudio.google.com/apikey).
 
-### 1️⃣ Environment Setup
 ```bash
-# Clone the repository
 git clone https://github.com/AliiAssi/arabic-ai-question-generator.git
-cd ai-content-generator
-
-# Create virtual environment
-cd scripts
-python setup_env.py
-cd ../
-
-# Activate virtual environment
-# Windows:
-venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
-```
-
-### 2️⃣ Configuration
-```bash
-# Create environment file
-cp app/.env.example app/.env
-
-# Edit app/.env with your settings:
-GENAI_API_KEY=your_google_genai_api_key_here
-DEBUG=True
-MAX_WORKERS=4
-```
-
-### 3️⃣ Run Application
-```bash
+cd arabic-ai-question-generator
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp app/.env.example app/.env   # then add your key
 python run.py
 ```
 
-Navigate to `http://localhost:5000` to access the application.
+Then open http://localhost:5000.
 
-## 🎯 Usage
+The default model in `.env.example` is an experimental one from 2025. If it is no longer available, set `GENAI_MODEL` to a current Gemini model.
 
-### 📝 Text Input Mode
-1. Select "إدخال نص" (Text Input) tab
-2. Enter Arabic text in the textarea
-3. Click "توليد الأسئلة" (Generate Questions)
-4. View comprehensive questions generated from your text
+## API
 
-### 📄 PDF Upload Mode
-1. Select "رفع ملف PDF" (PDF Upload) tab
-2. Drag & drop or click to select a PDF file (max 50MB)
-3. Click "استخراج النص وتوليد الأسئلة" (Extract Text & Generate Questions)
-4. View questions generated from extracted PDF content
+| Endpoint | Method | What it does |
+|---|---|---|
+| `/generate` | POST | Multiple-choice questions from text or a PDF |
+| `/advanced-generate` | POST | The same, with a set number of each question type |
+| `/health` | GET | Service status |
+| `/stats` | GET | Usage numbers |
+| `/admin/dashboard` | GET | Live usage dashboard |
 
-### 📊 Admin Dashboard
-Visit `http://localhost:5000/admin/dashboard` to monitor:
-- Real-time concurrent user count
-- User activity by time frames
-- System statistics and performance metrics
-- Auto-refreshing analytics every 30 seconds
+The dashboard has no login, so add one before you put the app online.
 
-## 🔧 API Endpoints
+## Where things are
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Main application interface |
-| `/generate` | POST | Generate questions from text or PDF |
-| `/health` | GET | System health check and status |
-| `/stats` | GET | JSON user statistics and analytics |
-| `/admin/dashboard` | GET | Admin monitoring dashboard |
-| `/admin/users` | GET | Detailed user session information |
-
-## 🏗️ Architecture Highlights
-
-### 🧵 Multi-threading Design
-- **ThreadPoolExecutor**: Configurable worker threads for concurrent processing
-- **Thread-safe AI Client**: Mutex locks prevent API race conditions
-- **Async/Sync Support**: Choose processing mode based on requirements
-
-### 📊 User Analytics
-- **Session Tracking**: UUID-based user identification across requests
-- **Real-time Monitoring**: Live concurrent user counting and activity logging
-- **Automatic Cleanup**: Inactive session removal with configurable timeouts
-
-### 🔒 Security Features
-- **File Validation**: PDF type checking, size limits, and malware protection
-- **Input Sanitization**: Text validation and XSS prevention
-- **Rate Limiting Ready**: Framework in place for future rate limiting implementation
-
-## 🛠️ Development
-
-### 📋 Prerequisites
-- Python 3.8+
-- Google GenAI API key
-- Modern web browser with JavaScript enabled
-
-### 🧪 Testing
-```bash
-# Extract project structure
-python scripts/extract_project_structure.py
-
-# Monitor logs
-tail -f logs/concurrent_users.log
-tail -f logs/user_activity.log
-```
-
-### 🔧 Configuration Options
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `GENAI_API_KEY` | Required | Google GenAI API authentication key |
-| `SECRET_KEY` | Required | Flask session encryption key |
-| `MAX_WORKERS` | 4 | ThreadPoolExecutor worker count |
-| `DEBUG` | False | Development mode toggle |
-| `LOG_LEVEL` | INFO | Application logging verbosity |
-| `REQUEST_TIMEOUT` | 300 | Maximum request processing time (seconds) |
-
-## 🙏 Acknowledgments
-
-- **Google Gemini AI** for advanced text processing capabilities
-- **Flask Community** for the robust web framework
-- **Arabic NLP Community** for language processing insights
-
----
-
-**Built with ❤️ for the Arabic-speaking community**
-
-*Empowering education through AI-driven question generation*
+| Path | What it is |
+|---|---|
+| `app/prompts/arabic` | Arabic prompts |
+| `app/services` | Question generation, PDF reading and usage tracking |
+| `app/config` | Settings and JSON schemas |
+| `docs/benchmarking.pdf` | My comparison of language models for Arabic learning, from published benchmarks |
