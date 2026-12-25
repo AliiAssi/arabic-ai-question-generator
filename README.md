@@ -2,6 +2,8 @@
 
 Paste an Arabic text or upload a PDF, and get questions about it with their answers. The interface, the prompts and the questions are all in Arabic. Built with Flask and Google Gemini.
 
+> This is a proof of concept (POC) only, not a production system.
+
 **Sample output:** [a 10-question quiz](docs/Arabic%20Quiz.pdf) generated from a short Arabic story.
 
 ## What it generates
@@ -54,3 +56,7 @@ The dashboard has no login, so add one before you put the app online.
 | `app/services` | Question generation, PDF reading and usage tracking |
 | `app/config` | Settings and JSON schemas |
 | `docs/benchmarking.pdf` | My comparison of language models for Arabic learning, from published benchmarks |
+
+## License
+
+[MIT](LICENSE)
